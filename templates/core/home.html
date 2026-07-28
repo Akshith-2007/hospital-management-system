@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Home - Hospital App{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Welcome to Hospital App</h1>
+    <p class="muted">Digital patient journey from check-in to consultation, lab testing and pharmacy — tracked with one token number at every station.</p>
+
+    {% if not user.is_authenticated %}
+        <p><a class="btn" href="{% url 'accounts:register' %}">Register as Patient</a>
+        <a class="btn secondary" href="{% url 'hospitals:register' %}">Register your Hospital</a>
+        <a class="btn secondary" href="{% url 'accounts:login' %}">Login</a></p>
+    {% else %}
+        <p><a class="btn" href="{% url 'accounts:post_login_redirect' %}">Go to my dashboard</a></p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>How it works</h2>
+    <ol>
+        <li>Patient checks in online or at the desk and receives a token number.</li>
+        <li>Attender records vitals against that token.</li>
+        <li>Doctor consults, diagnoses, prescribes, and can order lab tests.</li>
+        <li>Lab uploads results (only for tests the patient consented to).</li>
+        <li>Pharmacy dispenses the prescribed medicines.</li>
+    </ol>
+</div>
+{% endblock %}

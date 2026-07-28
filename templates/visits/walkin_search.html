@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Walk-in Check-in{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Walk-in Check-in</h1>
+    <form method="get" class="stacked">
+        <label for="id_q">Search patient by name or phone</label>
+        <input type="text" id="id_q" name="q" value="{{ query }}" placeholder="e.g. Ravi or 98765...">
+        <button type="submit" class="btn">Search</button>
+    </form>
+    <a class="btn secondary" href="{% url 'visits:walkin_new_patient' %}">+ Register New Patient</a>
+
+    {% if results is not None %}
+        <h3>Results</h3>
+        {% if results %}
+        <table>
+            <thead><tr><th>Name</th><th>Phone</th><th>Gender</th><th></th></tr></thead>
+            <tbody>
+            {% for p in results %}
+                <tr>
+                    <td>{{ p.full_name }}</td>
+                    <td>{{ p.phone }}</td>
+                    <td>{{ p.get_gender_display }}</td>
+                    <td><a class="btn" href="{% url 'visits:walkin_select_doctor' p.id %}">Check In</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p class="muted">No matching patients found. Register a new one.</p>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

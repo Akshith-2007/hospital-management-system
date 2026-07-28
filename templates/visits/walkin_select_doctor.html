@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Select Doctor - Walk-in{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Check in {{ patient.full_name }}</h1>
+
+    <form method="get" class="stacked">
+        <label for="id_department">Department</label>
+        <select name="department" id="id_department" onchange="this.form.submit()">
+            <option value="">-- Select department --</option>
+            {% for d in departments %}
+                <option value="{{ d.id }}" {% if d.id == selected_department %}selected{% endif %}>{{ d.name }}</option>
+            {% endfor %}
+        </select>
+    </form>
+
+    {% if selected_department %}
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="department" value="{{ selected_department }}">
+        <table>
+            <thead><tr><th></th><th>Doctor</th></tr></thead>
+            <tbody>
+            {% for doc in doctors %}
+                <tr>
+                    <td><input type="radio" name="doctor" value="{{ doc.id }}" required {% if forloop.first %}checked{% endif %}></td>
+                    <td>{{ doc }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="2" class="muted">No doctors in this department.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% if doctors %}<button type="submit" class="btn">Generate Token</button>{% endif %}
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

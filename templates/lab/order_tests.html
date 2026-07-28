@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Order Tests - {{ visit.token_number }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Order Lab Tests for {{ visit.token_number }}</h1>
+    <p>{{ visit.patient.full_name }}</p>
+    <form method="post" class="stacked">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Order Tests</button>
+    </form>
+    <p class="muted">The patient will be asked to confirm before the order is forwarded to the lab.</p>
+    <a class="btn secondary" href="{% url 'consultations:token_detail' visit.id %}">Back</a>
+</div>
+{% endblock %}

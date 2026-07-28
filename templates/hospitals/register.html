@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Register your Hospital{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px;margin:0 auto;">
+    <h1>Register your Hospital</h1>
+    <p class="muted">This creates your hospital and your Hospital Admin login. From there
+        you can add departments, doctors, attenders, lab techs and pharmacists — all scoped
+        to your hospital only.</p>
+    <form method="post" class="stacked">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Register Hospital</button>
+    </form>
+    <p class="muted" style="margin-top:1rem;">Already registered? <a href="{% url 'accounts:login' %}">Login</a></p>
+</div>
+{% endblock %}

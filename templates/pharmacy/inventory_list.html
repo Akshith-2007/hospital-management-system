@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Medicine Inventory</h1>
+    <a class="btn" href="{% url 'pharmacy:inventory_create' %}">+ Add Medicine</a>
+    <table>
+        <thead><tr><th>Medicine</th><th>Stock</th><th></th></tr></thead>
+        <tbody>
+        {% for item in items %}
+            <tr>
+                <td>{{ item.medicine_name }}</td>
+                <td>{% if item.stock_count == 0 %}<span class="message error" style="padding:0.1rem 0.5rem;">0 — out of stock</span>{% else %}{{ item.stock_count }}{% endif %}</td>
+                <td><a class="btn secondary" href="{% url 'pharmacy:inventory_edit' item.id %}">Edit</a></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="3" class="muted">No medicines in inventory yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

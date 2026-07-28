@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ hospital.name }} - Admin{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>{{ hospital.name }}</h1>
+    <p class="muted">{{ hospital.address }}</p>
+</div>
+
+<div class="card">
+    <ul class="role-list">
+        <li><strong>{{ department_count }}</strong><br>Departments</li>
+        <li><strong>{{ doctor_count }}</strong><br>Doctors</li>
+        <li><strong>{{ staff_count }}</strong><br>Other Staff</li>
+    </ul>
+    <p style="margin-top:1.5rem;">
+        <a class="btn" href="{% url 'hospitals:department_list' %}">Manage Departments</a>
+        <a class="btn secondary" href="{% url 'hospitals:staff_list' %}">Manage Doctors & Staff</a>
+    </p>
+</div>
+{% endblock %}

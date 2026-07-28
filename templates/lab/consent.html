@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Test Consent - {{ visit.token_number }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Doctor has recommended the following tests</h1>
+    <ul>
+        {% for t in order.tests.all %}<li>{{ t.test_name }}</li>{% endfor %}
+    </ul>
+    <p>Do you want to proceed?</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" name="decision" value="yes" class="btn">Yes, proceed</button>
+        <button type="submit" name="decision" value="no" class="btn danger">No, decline</button>
+    </form>
+</div>
+{% endblock %}

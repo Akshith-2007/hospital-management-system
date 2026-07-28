@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Doctor Queue{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Today's Queue &mdash; {{ today }}</h1>
+    <form method="get" action="{% url 'consultations:token_lookup' %}" class="stacked">
+        <label for="id_token">Jump to token</label>
+        <input type="text" id="id_token" name="token" placeholder="e.g. D1-001">
+        <button type="submit" class="btn">Open</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Live Queue <span class="muted" style="font-size:0.8rem;">(auto-refreshes)</span></h2>
+    <table id="queue-table">
+        <thead><tr><th>Token</th><th>Patient</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for v in queue %}
+            <tr>
+                <td>{{ v.token_number }}</td>
+                <td>{{ v.patient.full_name }}</td>
+                <td><span class="status-badge status-{{ v.status }}">{{ v.get_status_display }}</span></td>
+                <td><a class="btn" href="{% url 'consultations:token_detail' v.id %}">Open</a></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="4" class="muted">No patients in queue right now.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+const STATUS_LABELS = {};
+function refreshQueue() {
+    fetch("{% url 'consultations:queue_json' %}").then(r => r.json()).then(data => {
+        const tbody = document.querySelector('#queue-table tbody');
+        if (!data.queue.length) {
+            tbody.innerHTML = '<tr><td colspan="4" class="muted">No patients in queue right now.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = data.queue.map(v => `
+            <tr>
+                <td>${v.token_number}</td>
+                <td>${v.patient}</td>
+                <td><span class="status-badge status-${v.status}">${v.status_display}</span></td>
+                <td><a class="btn" href="/consult/${v.id}/">Open</a></td>
+            </tr>`).join('');
+    }).catch(() => {});
+}
+setInterval(refreshQueue, 8000);
+</script>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Lab Dashboard{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Lab Dashboard</h1>
+    <form method="get" class="stacked">
+        <label for="id_q">Token number</label>
+        <input type="text" id="id_q" name="q" value="{{ query }}" placeholder="e.g. D1-001">
+        <button type="submit" class="btn">Look up</button>
+    </form>
+
+    {% if order %}
+        <h3>{{ order.visit.token_number }} &mdash; {{ order.visit.patient.full_name }}</h3>
+        <p>Consent: {% if order.patient_consent %}Yes{% elif order.patient_consent is False %}Declined{% else %}Pending{% endif %}
+            &middot; Status: <span class="status-badge status-test-pending">{{ order.get_status_display }}</span></p>
+        <ul>
+            {% for t in order.tests.all %}<li>{{ t.test_name }}</li>{% endfor %}
+        </ul>
+        {% if order.status == 'ordered' or order.status == 'in-progress' %}
+            <a class="btn" href="{% url 'lab:result_entry' order.visit.id %}">Enter Results</a>
+        {% elif order.status == 'pending-consent' %}
+            <p class="muted">Awaiting patient consent.</p>
+        {% elif order.status == 'completed' %}
+            <a class="btn secondary" href="{% url 'lab:view_result' order.visit.id %}">View Result</a>
+        {% endif %}
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Pending Orders (consent given, awaiting results)</h2>
+    {% if pending %}
+    <table>
+        <thead><tr><th>Token</th><th>Patient</th><th></th></tr></thead>
+        <tbody>
+        {% for o in pending %}
+            <tr>
+                <td>{{ o.visit.token_number }}</td>
+                <td>{{ o.visit.patient.full_name }}</td>
+                <td><a class="btn" href="{% url 'lab:result_entry' o.visit.id %}">Enter Results</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p class="muted">Nothing pending.</p>
+    {% endif %}
+</div>
+{% endblock %}

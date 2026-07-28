@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Vitals Entry{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Vitals Entry</h1>
+    <p class="muted">Search a checked-in patient by token number or name.</p>
+    <form method="get" class="stacked">
+        <label for="id_q">Token or name</label>
+        <input type="text" id="id_q" name="q" value="{{ query }}" placeholder="e.g. D1-001 or Ravi">
+        <button type="submit" class="btn">Search</button>
+    </form>
+
+    {% if results is not None %}
+        {% if results %}
+        <table>
+            <thead><tr><th>Token</th><th>Patient</th><th>Doctor</th><th></th></tr></thead>
+            <tbody>
+            {% for v in results %}
+                <tr>
+                    <td>{{ v.token_number }}</td>
+                    <td>{{ v.patient.full_name }}</td>
+                    <td>{{ v.doctor }}</td>
+                    <td><a class="btn" href="{% url 'vitals:entry' v.id %}">Enter Vitals</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p class="muted">No checked-in patients match that search.</p>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

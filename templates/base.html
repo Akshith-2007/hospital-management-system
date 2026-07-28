@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hospital App{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{% url 'core:home' %}">Hospital App</a>
+        <nav>
+            {% if user.is_authenticated %}
+                {% if user_role == 'Attender' %}
+                    <a href="{% url 'visits:walkin_checkin' %}">Walk-in Check-in</a>
+                    <a href="{% url 'vitals:search' %}">Vitals Entry</a>
+                {% elif user_role == 'Doctor' %}
+                    <a href="{% url 'consultations:dashboard' %}">Queue</a>
+                {% elif user_role == 'LabTech' %}
+                    <a href="{% url 'lab:dashboard' %}">Lab Dashboard</a>
+                {% elif user_role == 'Pharmacist' %}
+                    <a href="{% url 'pharmacy:dashboard' %}">Pharmacy Dashboard</a>
+                    <a href="{% url 'pharmacy:inventory_list' %}">Inventory</a>
+                {% elif user_role == 'HospitalAdmin' %}
+                    <a href="{% url 'hospitals:admin_dashboard' %}">Dashboard</a>
+                    <a href="{% url 'hospitals:department_list' %}">Departments</a>
+                    <a href="{% url 'hospitals:staff_list' %}">Doctors & Staff</a>
+                {% elif user_role == 'Admin' %}
+                    <a href="{% url 'admin:index' %}">Admin Panel</a>
+                {% elif user_role == 'Patient' %}
+                    <a href="{% url 'visits:online_checkin' %}">Check In</a>
+                    <a href="{% url 'accounts:patient_dashboard' %}">My Visits</a>
+                {% endif %}
+                <span class="whoami">{{ user.get_full_name|default:user.username }} &middot; {{ user_role }}</span>
+                <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="link-button">Logout</button>
+                </form>
+            {% else %}
+                <a href="{% url 'accounts:login' %}">Login</a>
+                <a href="{% url 'accounts:register' %}">Register as Patient</a>
+                <a href="{% url 'hospitals:register' %}">Register your Hospital</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="container">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="message {{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

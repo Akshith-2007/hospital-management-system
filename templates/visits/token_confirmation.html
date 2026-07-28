@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Token {{ visit.token_number }}{% endblock %}
+{% block content %}
+<div class="card token-hero">
+    <p class="muted">Your token number</p>
+    <div class="token">{{ visit.token_number }}</div>
+    <p><span class="status-badge status-{{ visit.status }}">{{ visit.get_status_display }}</span></p>
+    <p>{{ visit.doctor }} &middot; {{ visit.department }} &middot; {{ visit.visit_date }}
+        {% if visit.slot %} &middot; {{ visit.slot.start_time|time:"H:i" }}{% endif %}</p>
+    {% if queue_ahead is not None %}
+        <p class="muted">{{ queue_ahead }} patient(s) ahead of you in the queue.</p>
+    {% endif %}
+</div>
+<div class="card">
+    <p><strong>Patient:</strong> {{ visit.patient.full_name }}</p>
+    <p class="muted">Please keep this token number handy — it's used at every station (vitals, doctor, lab, pharmacy).</p>
+    <a class="btn secondary" href="{% url 'accounts:post_login_redirect' %}">Back to dashboard</a>
+</div>
+{% endblock %}

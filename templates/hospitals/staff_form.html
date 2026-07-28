@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Add Doctor / Staff{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px;">
+    <h1>Add Doctor / Staff</h1>
+    <form method="post" class="stacked">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Create Account</button>
+    </form>
+    <a class="btn secondary" href="{% url 'hospitals:staff_list' %}">Back</a>
+</div>
+
+<script>
+function toggleDoctorFields() {
+    const role = document.getElementById('id_role').value;
+    const isDoctor = role === 'Doctor';
+    ['id_department', 'id_specialization'].forEach(id => {
+        const field = document.getElementById(id);
+        if (field) field.closest('p').style.display = isDoctor ? '' : 'none';
+    });
+}
+document.addEventListener('DOMContentLoaded', () => {
+    const roleField = document.getElementById('id_role');
+    if (roleField) {
+        roleField.addEventListener('change', toggleDoctorFields);
+        toggleDoctorFields();
+    }
+});
+</script>
+{% endblock %}

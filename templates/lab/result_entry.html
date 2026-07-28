@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Enter Results - {{ visit.token_number }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Enter Results for {{ visit.token_number }}</h1>
+    <p>{{ visit.patient.full_name }}</p>
+    <ul>{% for t in order.tests.all %}<li>{{ t.test_name }}</li>{% endfor %}</ul>
+    <form method="post" enctype="multipart/form-data" class="stacked">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Save Results</button>
+    </form>
+</div>
+{% endblock %}

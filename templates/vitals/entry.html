@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Vitals - {{ visit.token_number }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Vitals for {{ visit.token_number }}</h1>
+    <p><strong>{{ visit.patient.full_name }}</strong> &middot; {{ visit.doctor }} &middot; {{ visit.department }}</p>
+    {% if visit.patient.allergies %}<p class="message warning">Allergies: {{ visit.patient.allergies }}</p>{% endif %}
+    <form method="post" class="stacked">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Save Vitals</button>
+    </form>
+</div>
+{% endblock %}

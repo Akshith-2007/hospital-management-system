@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Register - Hospital App{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px;margin:0 auto;">
+    <h1>Patient Registration</h1>
+    <form method="post" class="stacked">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Create Account</button>
+    </form>
+    <p class="muted" style="margin-top:1rem;">Already have an account? <a href="{% url 'accounts:login' %}">Login</a></p>
+</div>
+{% endblock %}

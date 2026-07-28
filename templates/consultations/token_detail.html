@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Token {{ visit.token_number }} - Consultation{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>{{ visit.token_number }} &mdash; {{ patient.full_name }}</h1>
+    <p><span class="status-badge status-{{ visit.status }}">{{ visit.get_status_display }}</span>
+        &middot; {{ visit.department }} &middot; {{ visit.visit_date }}</p>
+    <p class="muted">DOB: {{ patient.dob|default:"—" }} &middot; Gender: {{ patient.get_gender_display|default:"—" }}
+        &middot; Blood group: {{ patient.blood_group|default:"—" }}</p>
+    {% if patient.allergies %}<p class="message warning">Allergies: {{ patient.allergies }}</p>{% endif %}
+    {% if patient.chronic_conditions %}<p class="message warning">Chronic conditions: {{ patient.chronic_conditions }}</p>{% endif %}
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h2>Current Visit Vitals</h2>
+        {% if visit.vitals %}
+        <table>
+            <tr><th>BP</th><td>{{ visit.vitals.bp_systolic|default:"—" }}/{{ visit.vitals.bp_diastolic|default:"—" }}</td></tr>
+            <tr><th>Temp (°F)</th><td>{{ visit.vitals.temperature_f|default:"—" }}</td></tr>
+            <tr><th>Pulse</th><td>{{ visit.vitals.pulse|default:"—" }}</td></tr>
+            <tr><th>Weight (kg)</th><td>{{ visit.vitals.weight_kg|default:"—" }}</td></tr>
+            <tr><th>Height (cm)</th><td>{{ visit.vitals.height_cm|default:"—" }}</td></tr>
+            <tr><th>SpO2 (%)</th><td>{{ visit.vitals.spo2|default:"—" }}</td></tr>
+        </table>
+        <p><strong>Symptoms:</strong> {{ visit.vitals.symptoms|default:"—" }}</p>
+        {% else %}
+            <p class="muted">Vitals not recorded yet for this visit.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Diagnosis & Notes</h2>
+        <form method="post" class="stacked">
+            {% csrf_token %}
+            <textarea name="diagnosis_notes" rows="6" placeholder="Diagnosis, observations...">{{ visit.diagnosis_notes }}</textarea>
+            <button type="submit" name="action" value="save" class="btn">Save Notes</button>
+            <button type="submit" name="action" value="complete" class="btn secondary" onclick="return confirm('Mark this visit as completed?');">Save & Mark Completed</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Actions</h2>
+    {% if visit.prescription %}
+        <p>Prescription written. <a href="{% url 'prescriptions:pdf' visit.id %}">View PDF</a> &middot;
+        <a href="{% url 'prescriptions:create' visit.id %}">Edit</a></p>
+    {% else %}
+        <a class="btn" href="{% url 'prescriptions:create' visit.id %}">Write Prescription</a>
+    {% endif %}
+
+    {% if visit.lab_order %}
+        <p>Lab order: <span class="status-badge status-test-pending">{{ visit.lab_order.get_status_display }}</span>
+        {% if visit.lab_order.status == 'pending-consent' %} &middot; <a href="{% url 'lab:consent' visit.id %}">Record patient consent</a>{% endif %}
+        {% if visit.lab_order.result %} &middot; <a href="{% url 'lab:view_result' visit.id %}">View Result</a>{% endif %}</p>
+    {% else %}
+        <a class="btn secondary" href="{% url 'lab:order_tests' visit.id %}">Order Lab Tests</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Past Visit History</h2>
+    {% if history %}
+        {% for h in history %}
+        <div class="card" style="background:#fafbfc;">
+            <p><strong>{{ h.token_number }}</strong> &middot; {{ h.visit_date }} &middot; {{ h.doctor }}
+                &middot; <span class="status-badge status-{{ h.status }}">{{ h.get_status_display }}</span></p>
+            {% if h.diagnosis_notes %}<p>Diagnosis: {{ h.diagnosis_notes }}</p>{% endif %}
+            {% if h.vitals %}<p class="muted">Symptoms: {{ h.vitals.symptoms|default:"—" }}</p>{% endif %}
+            {% if h.prescription %}<p><a href="{% url 'prescriptions:pdf' h.id %}">Prescription PDF</a></p>{% endif %}
+            {% if h.lab_order.result %}<p><a href="{% url 'lab:view_result' h.id %}">Lab Result</a></p>{% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="muted">No previous visits.</p>
+    {% endif %}
+</div>
+{% endblock %}

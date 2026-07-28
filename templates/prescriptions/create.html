@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Prescription - {{ visit.token_number }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Prescription for {{ visit.token_number }} &mdash; {{ visit.patient.full_name }}</h1>
+
+    <form method="post" class="stacked">
+        {% csrf_token %}
+        {{ formset.management_form }}
+
+        <h3>Medicines</h3>
+        <table>
+            <thead>
+                <tr><th>Name</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Instructions</th><th>Remove</th></tr>
+            </thead>
+            <tbody>
+            {% for mform in formset %}
+                <tr>
+                    {% for hidden in mform.hidden_fields %}{{ hidden }}{% endfor %}
+                    <td>{{ mform.name }}</td>
+                    <td>{{ mform.dosage }}</td>
+                    <td>{{ mform.frequency }}</td>
+                    <td>{{ mform.duration }}</td>
+                    <td>{{ mform.instructions }}</td>
+                    <td>{% if mform.instance.pk %}{{ mform.DELETE }}{% endif %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        <h3>Notes</h3>
+        {{ form.notes }}
+
+        <button type="submit" class="btn">Save Prescription & Generate PDF</button>
+    </form>
+
+    <a class="btn secondary" href="{% url 'consultations:token_detail' visit.id %}">Back to consultation</a>
+</div>
+{% endblock %}

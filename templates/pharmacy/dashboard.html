@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Pharmacy Dashboard{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Pharmacy Dashboard</h1>
+    <form method="get" class="stacked">
+        <label for="id_q">Token number</label>
+        <input type="text" id="id_q" name="q" value="{{ query }}" placeholder="e.g. D1-001">
+        <button type="submit" class="btn">Look up</button>
+    </form>
+
+    {% if visit and visit.prescription %}
+        <h3>{{ visit.token_number }} &mdash; {{ visit.patient.full_name }}</h3>
+        <table>
+            <thead><tr><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Instructions</th><th>Dispensed</th></tr></thead>
+            <tbody>
+            {% for m in visit.prescription.medicines.all %}
+                <tr>
+                    <td>{{ m.name }}</td><td>{{ m.dosage }}</td><td>{{ m.frequency }}</td>
+                    <td>{{ m.duration }}</td><td>{{ m.instructions }}</td>
+                    <td>{% if m.dispensed %}Yes{% else %}No{% endif %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% if visit.dispense_record %}
+            <p class="message success">Already dispensed on {{ visit.dispense_record.dispensed_at }}.</p>
+        {% else %}
+            <a class="btn" href="{% url 'pharmacy:dispense' visit.id %}">Dispense Medicines</a>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

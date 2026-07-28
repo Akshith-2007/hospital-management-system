@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Lab Result - {{ visit.token_number }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Lab Result &mdash; {{ visit.token_number }}</h1>
+    <p>{{ visit.patient.full_name }} &middot; {{ visit.visit_date }}</p>
+    <ul>{% for t in order.tests.all %}<li>{{ t.test_name }}</li>{% endfor %}</ul>
+    {% if result.result_text %}<p><strong>Result:</strong><br>{{ result.result_text|linebreaks }}</p>{% endif %}
+    {% if result.result_file %}<p><a class="btn secondary" href="{% url 'lab:download_result_file' visit.id %}">Download Report File</a></p>{% endif %}
+    <p class="muted">Uploaded {{ result.uploaded_at }}</p>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Doctors & Staff{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Doctors & Staff</h1>
+    <a class="btn" href="{% url 'hospitals:staff_create' %}">+ Add Doctor / Staff</a>
+</div>
+
+<div class="card">
+    <h2>Doctors</h2>
+    <table>
+        <thead><tr><th>Name</th><th>Department</th><th>Specialization</th><th>Slots</th></tr></thead>
+        <tbody>
+        {% for doc in doctors %}
+            <tr>
+                <td>{{ doc.user.get_full_name|default:doc.user.username }}</td>
+                <td>{{ doc.department.name }}</td>
+                <td>{{ doc.specialization }}</td>
+                <td>
+                    <form method="post" action="{% url 'hospitals:doctor_generate_slots' doc.id %}" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn secondary" style="margin:0;">Generate next 3 days</button>
+                    </form>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="4" class="muted">No doctors yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Other Staff</h2>
+    <table>
+        <thead><tr><th>Username</th><th>Name</th><th>Role</th></tr></thead>
+        <tbody>
+        {% for s in staff %}
+            <tr>
+                <td>{{ s.user.username }}</td>
+                <td>{{ s.user.get_full_name }}</td>
+                <td>{{ s.user.groups.first.name|default:"—" }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="3" class="muted">No other staff yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <a class="btn secondary" href="{% url 'hospitals:admin_dashboard' %}">Back</a>
+</div>
+{% endblock %}
