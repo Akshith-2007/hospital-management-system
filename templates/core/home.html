@@ -13,15 +13,4 @@
         <p><a class="btn" href="{% url 'accounts:post_login_redirect' %}">Go to my dashboard</a></p>
     {% endif %}
 </div>
-
-<div class="card">
-    <h2>How it works</h2>
-    <ol>
-        <li>Patient checks in online or at the desk and receives a token number.</li>
-        <li>Attender records vitals against that token.</li>
-        <li>Doctor consults, diagnoses, prescribes, and can order lab tests.</li>
-        <li>Lab uploads results (only for tests the patient consented to).</li>
-        <li>Pharmacy dispenses the prescribed medicines.</li>
-    </ol>
-</div>
 {% endblock %}

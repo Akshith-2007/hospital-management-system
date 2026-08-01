@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from core.roles import DOCTOR, LAB_TECH, role_required
 from core.models import log_action
 from hospitals.utils import get_staff_hospital
+from notifications.utils import notify_lab_result_ready
 from visits.models import Visit
 
 from .forms import LabOrderForm, LabResultForm
@@ -120,6 +121,7 @@ def result_entry(request, visit_id):
             visit.status = 'test-completed'
             visit.save(update_fields=['status', 'updated_at'])
             log_action(request.user, f"Uploaded lab result for {visit.token_number}", result)
+            notify_lab_result_ready(visit.patient, visit)
             messages.success(request, f"Result saved for {visit.token_number}.")
             return redirect('lab:dashboard')
     else:

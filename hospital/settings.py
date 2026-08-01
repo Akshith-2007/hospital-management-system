@@ -117,3 +117,21 @@ LOGOUT_REDIRECT_URL = 'accounts:login'
 # of sending them. Swap for SendGrid SMTP settings (via env vars) in production.
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 DEFAULT_FROM_EMAIL = 'Hospital App <no-reply@hospital.local>'
+
+# WhatsApp notifications via Twilio's WhatsApp API. Leave these unset for local
+# dev — notifications/whatsapp.py just logs the message instead of sending it
+# (same idea as the console email backend above). To send for real:
+#   1. Sign up at twilio.com, activate the WhatsApp sandbox (or a production
+#      WhatsApp sender once approved) under Messaging → Try it out → WhatsApp.
+#   2. Set these three as environment variables (never commit real values):
+#      TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_FROM (the
+#      sandbox/business number Twilio gives you, e.g. +14155238886).
+#   3. Each recipient must first send the sandbox's join code to that number
+#      from their own WhatsApp (one-time, sandbox only — not needed once you
+#      have an approved production sender).
+TWILIO_ACCOUNT_SID = os.environ.get('TWILIO_ACCOUNT_SID', '')
+TWILIO_AUTH_TOKEN = os.environ.get('TWILIO_AUTH_TOKEN', '')
+TWILIO_WHATSAPP_FROM = os.environ.get('TWILIO_WHATSAPP_FROM', '')
+# Prepended to patient phone numbers that weren't entered in +<countrycode>
+# international format, so WhatsApp/Twilio can address them.
+WHATSAPP_DEFAULT_COUNTRY_CODE = os.environ.get('WHATSAPP_DEFAULT_COUNTRY_CODE', '+91')

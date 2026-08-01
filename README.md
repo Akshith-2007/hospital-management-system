@@ -238,8 +238,52 @@ Notes:
   prescription PDFs) off the App Service filesystem.
 - **Email**: console backend (emails are printed to the `runserver` log, not sent).
   Swap `EMAIL_BACKEND`/`EMAIL_HOST_*` for SendGrid SMTP settings.
+- **WhatsApp**: no-op (messages are logged, not sent — see `notifications/whatsapp.py`).
+  Set the `TWILIO_*` env vars described in `hospital/settings.py` to send for real.
 - **PDF generation**: ReportLab (pure Python, no native dependencies) instead of
   WeasyPrint, which needs GTK/Pango system libraries that are painful to install on
   Windows.
 
 None of these require application code changes — only `hospital/settings.py`.
+
+## Patient notifications (email + WhatsApp)
+
+Patients get a message on every channel they have on file (`accounts.Patient.email`
+and `.phone`) at three points in the journey — check-in confirmation, prescription
+ready, and lab result ready. The fan-out logic lives in
+[`notifications/utils.py`](notifications/utils.py); email goes through Django's
+`send_mail`, WhatsApp through [`notifications/whatsapp.py`](notifications/whatsapp.py)
+(Twilio's WhatsApp API). Both are best-effort — a missing address/phone or a failed
+send is logged and swallowed, never blocks the clinical workflow.
+
+**Locally**, email prints to the `runserver` console (`EMAIL_BACKEND` = console
+backend) and WhatsApp logs `[WhatsApp not configured] Would send to ...` instead of
+sending, so you can see exactly what would go out without any account setup.
+
+**To send real WhatsApp messages:**
+1. Sign up at [twilio.com](https://www.twilio.com/) and activate the WhatsApp sandbox
+   (Messaging → Try it out → Send a WhatsApp message) — or a production WhatsApp
+   sender once your business is approved.
+2. Set these as environment variables (never commit real values):
+   - `TWILIO_ACCOUNT_SID`
+   - `TWILIO_AUTH_TOKEN`
+   - `TWILIO_WHATSAPP_FROM` — the sandbox/business number Twilio gives you, e.g.
+     `+14155238886`
+3. Sandbox only: each recipient must send the sandbox's join code to that number from
+   their own WhatsApp once, before they can receive messages. Not needed with an
+   approved production sender.
+
+Patient phone numbers are stored as entered (`Patient.phone`); if a number doesn't
+start with `+`, it's assumed local and prefixed with `WHATSAPP_DEFAULT_COUNTRY_CODE`
+(defaults to `+91`) before sending.
+
+**To send real email**, swap `EMAIL_BACKEND` for SMTP and set `EMAIL_HOST_*` /
+`DEFAULT_FROM_EMAIL` — e.g. for SendGrid:
+```python
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.sendgrid.net'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'apikey'
+EMAIL_HOST_PASSWORD = os.environ.get('SENDGRID_API_KEY')
+```
