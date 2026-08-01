@@ -25,8 +25,10 @@ Super Admin (you)               — Django admin panel, sees every hospital
 Every hospital's data (departments, doctors, visits, prescriptions, lab orders,
 inventory) is isolated from every other hospital — a staff member from one hospital
 gets a 403 if they try to open another hospital's visit, even via a direct URL.
-Patient accounts are shared/global: one patient login can check in at any hospital
-on the platform, picking the hospital first at check-in time.
+Patients don't have logins or accounts on the platform — they're checked in by an
+attender (walk-in only, for now), who hands them their token number. Patient contact
+details (name, phone, email) are captured at check-in so notifications can go out
+without the patient ever needing to sign in anywhere.
 
 ## Setup
 
@@ -42,9 +44,8 @@ Open http://127.0.0.1:8000/
 
 ## Demo logins
 
-`seed_demo_data` creates **two** hospitals to demonstrate tenant isolation, a
-platform super admin, and one shared patient. Password for every account:
-**`Hospital@123`**
+`seed_demo_data` creates **two** hospitals to demonstrate tenant isolation, plus a
+platform super admin. Password for every account: **`Hospital@123`**
 
 | Username         | Role | Hospital |
 |-------------------|------|----------|
@@ -60,7 +61,9 @@ platform super admin, and one shared patient. Password for every account:
 | doctor3           | Doctor (Orthopedics) | City Care Hospital |
 | labtech2          | Lab Technician | City Care Hospital |
 | pharmacist2       | Pharmacist | City Care Hospital |
-| patient1          | Patient (Ramesh Kumar) | shared — not tied to a hospital |
+
+Patients don't log in. `seed_demo_data` also seeds one guest patient record
+("Ramesh Kumar", no account) to search for when trying the walk-in check-in flow.
 
 ## Onboarding a new hospital
 
@@ -73,21 +76,18 @@ staff list to top up slots later.
 
 ## Walking through the full token journey
 
-1. Log in as `patient1` → **Check In** → pick **hospital** → department → doctor →
-   slot → note the token number shown (e.g. `D1-001`).
-2. Log in as `attender1` → **Vitals Entry** → search the token → enter vitals.
+1. Log in as `attender1` → **Walk-in Check-in** → search for an existing patient
+   (try "Ramesh") or **+ Add Patient** to register a new one on the spot → pick
+   department → doctor → note the token number shown (e.g. `D1-001`) and hand it to
+   the patient.
+2. Still as `attender1` → **Vitals Entry** → search the token → enter vitals.
 3. Log in as `doctor1` → **Queue** → open the token → save diagnosis notes → optionally
    **Order Lab Tests** and/or **Write Prescription** (generates a PDF).
-4. If tests were ordered, log back in as `patient1` (or have the attender do it from the
-   token detail page) and respond to the consent prompt.
+4. If tests were ordered, have the attender record the patient's consent from the
+   token detail page.
 5. Log in as `labtech1` → **Lab Dashboard** → look up the token → enter results.
 6. Log in as `pharmacist1` → **Pharmacy Dashboard** → look up the token → dispense.
-7. Visit status is now `completed`; `patient1`'s **My Visits** page shows the
-   prescription PDF and lab result.
-
-Walk-in check-in (no patient login needed) is available from the Attender's
-**Walk-in Check-in** page — no hospital picker needed there, since an attender
-belongs to one hospital already.
+7. Visit status is now `completed`.
 
 Try the same journey logged in as the `*2` accounts (City Care Hospital) and confirm
 Demo Hospital's staff can't see or open City Care's tokens, and vice versa.

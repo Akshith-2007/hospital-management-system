@@ -28,9 +28,6 @@
                     <a href="{% url 'hospitals:staff_list' %}">Doctors & Staff</a>
                 {% elif user_role == 'Admin' %}
                     <a href="{% url 'admin:index' %}">Admin Panel</a>
-                {% elif user_role == 'Patient' %}
-                    <a href="{% url 'visits:online_checkin' %}">Check In</a>
-                    <a href="{% url 'accounts:patient_dashboard' %}">My Visits</a>
                 {% endif %}
                 <span class="whoami">{{ user.get_full_name|default:user.username }} &middot; {{ user_role }}</span>
                 <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
@@ -39,7 +36,6 @@
                 </form>
             {% else %}
                 <a href="{% url 'accounts:login' %}">Login</a>
-                <a href="{% url 'accounts:register' %}">Register as Patient</a>
                 <a href="{% url 'hospitals:register' %}">Register your Hospital</a>
             {% endif %}
         </nav>

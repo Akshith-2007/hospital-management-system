@@ -6,8 +6,7 @@
     <p class="muted">Digital patient journey from check-in to consultation, lab testing and pharmacy — tracked with one token number at every station.</p>
 
     {% if not user.is_authenticated %}
-        <p><a class="btn" href="{% url 'accounts:register' %}">Register as Patient</a>
-        <a class="btn secondary" href="{% url 'hospitals:register' %}">Register your Hospital</a>
+        <p><a class="btn" href="{% url 'hospitals:register' %}">Register your Hospital</a>
         <a class="btn secondary" href="{% url 'accounts:login' %}">Login</a></p>
     {% else %}
         <p><a class="btn" href="{% url 'accounts:post_login_redirect' %}">Go to my dashboard</a></p>

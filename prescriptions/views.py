@@ -53,11 +53,9 @@ def pdf_view(request, visit_id):
     if prescription is None or not prescription.pdf_file:
         raise Http404("No prescription PDF available for this visit.")
 
-    patient = getattr(request.user, 'patient_profile', None)
-    is_owner_patient = patient is not None and visit.patient_id == patient.id
     hospital = get_staff_hospital(request.user)
     is_same_hospital_staff = hospital is not None and hospital.id == visit.hospital_id
-    if not (is_owner_patient or request.user.is_superuser or is_same_hospital_staff):
+    if not (request.user.is_superuser or is_same_hospital_staff):
         raise PermissionDenied("You do not have access to this prescription.")
 
     return FileResponse(prescription.pdf_file.open('rb'), content_type='application/pdf',
