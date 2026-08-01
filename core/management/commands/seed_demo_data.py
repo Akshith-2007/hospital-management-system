@@ -56,16 +56,13 @@ class Command(BaseCommand):
             attender_username='attender2', labtech_username='labtech2', pharmacist_username='pharmacist2',
         )
 
-        patient_user, created = User.objects.get_or_create(
-            username='patient1', defaults={'email': 'patient1@hospital.local'}
-        )
-        if created:
-            patient_user.set_password(DEMO_PASSWORD)
-            patient_user.save()
+        # Patients don't log in — this is a guest record (no `user`), the same
+        # shape an attender's walk-in check-in creates, seeded here so there's
+        # something to search for when trying the walk-in flow.
         Patient.objects.get_or_create(
-            user=patient_user,
+            full_name='Ramesh Kumar',
             defaults={
-                'full_name': 'Ramesh Kumar', 'email': 'patient1@hospital.local',
+                'email': 'patient1@hospital.local',
                 'phone': '9876500001', 'gender': 'M', 'blood_group': 'O+',
             },
         )
@@ -73,7 +70,7 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS('Demo data seeded. Login credentials (username / password):'))
         for u in [
             'admin', 'hospitaladmin1', 'attender1', 'doctor1', 'doctor2', 'labtech1', 'pharmacist1',
-            'hospitaladmin2', 'attender2', 'doctor3', 'labtech2', 'pharmacist2', 'patient1',
+            'hospitaladmin2', 'attender2', 'doctor3', 'labtech2', 'pharmacist2',
         ]:
             self.stdout.write(f'  {u} / {DEMO_PASSWORD}')
 

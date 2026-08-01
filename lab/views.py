@@ -44,11 +44,9 @@ def order_tests(request, visit_id):
 
 
 def _can_manage_consent(request, visit):
-    """Owning patient, the platform superuser, or a staff member of the SAME
-    hospital as this visit — never staff from another hospital."""
-    patient = getattr(request.user, 'patient_profile', None)
-    if patient is not None and visit.patient_id == patient.id:
-        return True
+    """The platform superuser, or a staff member of the SAME hospital as this
+    visit — never staff from another hospital. Patients don't log in, so
+    consent is always recorded by staff on the patient's behalf."""
     if request.user.is_superuser:
         return True
     hospital = get_staff_hospital(request.user)

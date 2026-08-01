@@ -8,7 +8,5 @@ app_name = 'accounts'
 urlpatterns = [
     path('login/', auth_views.LoginView.as_view(template_name='accounts/login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
-    path('register/', views.register, name='register'),
     path('redirect/', views.post_login_redirect, name='post_login_redirect'),
-    path('my-visits/', views.patient_dashboard, name='patient_dashboard'),
 ]
