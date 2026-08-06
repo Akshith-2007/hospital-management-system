@@ -8,15 +8,39 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Falls back to a fixed local-dev key so `runserver`/tests work out of the box;
-# set the DJANGO_SECRET_KEY env var to override for any real deployment.
+# set the DJANGO_SECRET_KEY env var to a unique random value (never commit it)
+# for any real deployment — see README "Deploying for real: security hardening".
 SECRET_KEY = os.environ.get(
     'DJANGO_SECRET_KEY',
     'django-insecure-ym$-0@1x%z@u42$$7ow_$alvmopfj_gjs0g*e1)ezir4%#w96@',
 )
 
-DEBUG = True
+# Defaults to on so local `runserver` shows full error pages out of the box.
+# MUST be turned off for any real deployment (env var DJANGO_DEBUG=False) —
+# left on, it leaks stack traces, source file paths, and settings values to
+# anyone who triggers an error page.
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = ['*']
+# Wide open by default for local dev / LAN trials. For a real deployment, set
+# DJANGO_ALLOWED_HOSTS to a comma-separated list of the actual hostname(s)/IP
+# the app is served on, e.g. "192.168.1.50,hospitalpc" — otherwise Django will
+# accept a request claiming to be any host at all.
+ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', '*').split(',')
+
+# HTTPS-dependent hardening. Off by default because turning these on without
+# HTTPS actually in front of the app breaks it (cookies marked Secure never
+# get sent back over plain HTTP -> permanent "please log in" loop). Once
+# HTTPS is in place (reverse proxy, Tailscale, etc.), set DJANGO_USE_HTTPS=True.
+USE_HTTPS = os.environ.get('DJANGO_USE_HTTPS', 'False') == 'True'
+SESSION_COOKIE_SECURE = USE_HTTPS
+CSRF_COOKIE_SECURE = USE_HTTPS
+SECURE_SSL_REDIRECT = USE_HTTPS
+
+# Only needed if a reverse proxy (nginx/Caddy) terminates TLS and forwards
+# plain HTTP to Waitress — uncomment so Django trusts the proxy's header
+# instead of seeing every request as HTTP and redirect-looping. Not needed if
+# nothing sits in front of Waitress.
+# SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 INSTALLED_APPS = [

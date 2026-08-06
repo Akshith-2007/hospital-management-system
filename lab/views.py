@@ -85,7 +85,11 @@ def dashboard(request):
     query = request.GET.get('q', '').strip()
     order = None
     if query:
-        visit = Visit.objects.filter(token_number__iexact=query, hospital=hospital).first()
+        # Token numbers recur daily (per-department counters reset each day), so
+        # without this ordering .first() would return the oldest same-numbered
+        # visit instead of today's — order_by here overrides Visit's default
+        # (oldest-first) ordering to prefer the most recent match.
+        visit = Visit.objects.filter(token_number__iexact=query, hospital=hospital).order_by('-visit_date').first()
         if visit and hasattr(visit, 'lab_order'):
             order = visit.lab_order
         else:

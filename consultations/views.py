@@ -84,7 +84,11 @@ def token_detail(request, visit_id):
 def token_lookup(request):
     token = request.GET.get('token', '').strip()
     if token:
-        visit = Visit.objects.filter(token_number__iexact=token).first()
+        # Token numbers recur daily (per-department counters reset each day), so
+        # without this ordering .first() would return the oldest same-numbered
+        # visit instead of today's — order_by here overrides Visit's default
+        # (oldest-first) ordering to prefer the most recent match.
+        visit = Visit.objects.filter(token_number__iexact=token).order_by('-visit_date').first()
         if visit:
             return redirect('consultations:token_detail', visit_id=visit.id)
         messages.error(request, f"No visit found for token '{token}'.")

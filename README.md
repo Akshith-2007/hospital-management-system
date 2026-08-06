@@ -229,6 +229,47 @@ Notes:
    Windows service** steps above (including the `pywin32_postinstall.py`
    step — it's per-machine, not something that carries over from copying files).
 
+## Deploying for real: security hardening
+
+Everything above (`DEBUG=True`, `ALLOWED_HOSTS=['*']`, no HTTPS) is fine for local
+dev and LAN trials with test data, but **must** be tightened before real patient
+data goes in. `hospital/settings.py` reads these from environment variables, so
+hardening is a config change, not a code change:
+
+| Env var | Local default | Set this for real deployment |
+|---|---|---|
+| `DJANGO_DEBUG` | `True` | `False` — `True` leaks stack traces, source paths, and settings to anyone who hits an error page |
+| `DJANGO_SECRET_KEY` | a fixed insecure dev key | a unique random value, generated once, never committed — see below |
+| `DJANGO_ALLOWED_HOSTS` | `*` (any host accepted) | comma-separated actual hostname(s)/IP, e.g. `192.168.1.50,hospitalpc` |
+| `DJANGO_USE_HTTPS` | `False` | `True`, **only once HTTPS is actually in front of the app** — turning it on early breaks login (Secure cookies never get sent back over plain HTTP) |
+
+Generate a real secret key once, on the deployment machine (don't reuse the one
+below — this is just an example of the format):
+```powershell
+.\venv\Scripts\python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+Set the four env vars above as **System** environment variables (Control Panel →
+System → Advanced → Environment Variables) if running as the Windows service —
+same reboot caveat as `HOSPITAL_APP_PORT` in the service section below.
+
+**HTTPS** is the one that needs an infrastructure decision, since this is a LAN
+deployment with no public domain. Options, roughly in order of setup effort:
+1. **Tailscale** (free) — installs on the hospital PC and every device that needs
+   access; gives the PC a private hostname with a real, trusted HTTPS certificate
+   via MagicDNS, no port-forwarding or domain purchase needed.
+2. **Reverse proxy with a self-signed cert** (Caddy or nginx in front of Waitress)
+   — free, but every browser shows a one-time trust warning for the self-signed
+   cert. If you go this way, uncomment `SECURE_PROXY_SSL_HEADER` in
+   `hospital/settings.py` so Django trusts the proxy's HTTPS instead of redirect-
+   looping.
+3. Buy a domain + real cert (Let's Encrypt) — only makes sense if the app needs
+   to be reachable outside the hospital's own network, which isn't the goal here.
+
+One more thing worth raising with the hospital's own administration before going
+live: real patient health data may fall under India's DPDP Act and whatever
+clinical-data handling rules the hospital follows — that's a compliance sign-off,
+not a technical one, and outside what this checklist covers.
+
 ## What's stubbed for local dev vs. the Azure-hosted target
 
 - **Database**: SQLite (`db.sqlite3`). Swap `DATABASES` in `hospital/settings.py` for
