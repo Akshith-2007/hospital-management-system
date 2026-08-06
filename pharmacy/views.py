@@ -17,7 +17,11 @@ def dashboard(request):
     query = request.GET.get('q', '').strip()
     visit = None
     if query:
-        visit = Visit.objects.filter(token_number__iexact=query, hospital=hospital).first()
+        # Token numbers recur daily (per-department counters reset each day), so
+        # without this ordering .first() would return the oldest same-numbered
+        # visit instead of today's — order_by here overrides Visit's default
+        # (oldest-first) ordering to prefer the most recent match.
+        visit = Visit.objects.filter(token_number__iexact=query, hospital=hospital).order_by('-visit_date').first()
         if not visit:
             messages.error(request, f"No visit found for token '{query}'.")
         elif not hasattr(visit, 'prescription'):

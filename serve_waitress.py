@@ -30,31 +30,7 @@ def get_wsgi_app():
     from django.core.wsgi import get_wsgi_application
     # waitress bypasses runserver's automatic static-file serving, so static/
     # assets (CSS) need to be served explicitly via StaticFilesHandler here.
-    app = StaticFilesHandler(get_wsgi_application())
-
-    # Temporary diagnostic logging (remove once LAN access is confirmed
-    # working) — logs every request's start/finish so we can see whether
-    # requests from other devices ever reach Django, and how long they take.
-    import time
-    log_path = os.path.join(BASE_DIR, 'waitress_access.log')
-
-    def logged_app(environ, start_response):
-        client = environ.get('REMOTE_ADDR')
-        path = environ.get('PATH_INFO')
-        t0 = time.time()
-        with open(log_path, 'a') as f:
-            f.write(f"{time.strftime('%H:%M:%S')} START {client} {path}\n")
-        try:
-            result = list(app(environ, start_response))
-            with open(log_path, 'a') as f:
-                f.write(f"{time.strftime('%H:%M:%S')} DONE  {client} {path} {time.time() - t0:.3f}s\n")
-            return result
-        except Exception as exc:
-            with open(log_path, 'a') as f:
-                f.write(f"{time.strftime('%H:%M:%S')} ERROR {client} {path} {exc!r}\n")
-            raise
-
-    return logged_app
+    return StaticFilesHandler(get_wsgi_application())
 
 
 def build_server(host=None, port=None):
